@@ -281,11 +281,11 @@ include 'config.php';
 </head>
 <body>
     <div class="sidebar">
-        <h2>Absensi Kelas</h2>
-        <a href="dashboard.php">Dashboard</a>
-        <a href="siswa.php">Data Siswa</a>
-        <a href="absensi.php" class="active">Data Absensi</a>
-        <a href="logout.php">Logout</a>
+        <h2>🏫 Absensi Kelas</h2>
+        <a href="dashboard.php">📊 Dashboard</a>
+        <a href="siswa.php">👨‍🎓 Data Siswa</a>
+        <a href="absensi.php" class="active">📝 Data Absensi</a>
+        <a href="logout.php">🚪 Logout</a>
     </div>
     <div class="main">
         <div class="header">
@@ -298,6 +298,13 @@ include 'config.php';
                 <div class="form-group">
                     <label for="nama_siswa">Nama Siswa:</label>
                     <input type="text" id="nama_siswa" name="nama_siswa" required>
+                </div>
+                <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin:</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin" required>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="hari">Hari:</label>
@@ -333,11 +340,29 @@ include 'config.php';
             <?php
             if (isset($_POST['submit'])) {
                 $nama_siswa = $_POST['nama_siswa'];
+                $jenis_kelamin = $_POST['jenis_kelamin'];
                 $hari = $_POST['hari'];
                 $tanggal = $_POST['tanggal'];
                 $kehadiran = $_POST['kehadiran'];
 
-                $sql = "INSERT INTO absensi (nama_siswa, hari, tanggal, kehadiran) VALUES ('$nama_siswa', '$hari', '$tanggal', '$kehadiran')";
+                // Check if student exists, if not, add them
+                $sql_check = "SELECT id FROM students WHERE nama_siswa = '$nama_siswa'";
+                $result_check = $conn->query($sql_check);
+
+                if ($result_check->num_rows > 0) {
+                    $student_id = $result_check->fetch_assoc()['id'];
+                } else {
+                    // Add new student
+                    $sql_insert_student = "INSERT INTO students (nama_siswa, jenis_kelamin) VALUES ('$nama_siswa', '$jenis_kelamin')";
+                    if ($conn->query($sql_insert_student) === TRUE) {
+                        $student_id = $conn->insert_id;
+                    } else {
+                        echo "<div class='success-message' style='background: rgba(231, 76, 60, 0.1); color: #e74c3c; border-left-color: #e74c3c;'>Error adding student: " . $conn->error . "</div>";
+                        exit();
+                    }
+                }
+
+                $sql = "INSERT INTO absensi (student_id, hari, tanggal, kehadiran) VALUES ('$student_id', '$hari', '$tanggal', '$kehadiran')";
 
                 if ($conn->query($sql) === TRUE) {
                     echo "<div class='success-message'>Absensi berhasil ditambahkan.</div>";
@@ -354,6 +379,7 @@ include 'config.php';
                     <tr>
                         <th>No</th>
                         <th>Nama Siswa</th>
+                        <th>Jenis Kelamin</th>
                         <th>Hari</th>
                         <th>Tanggal</th>
                         <th>Kehadiran</th>
@@ -362,10 +388,11 @@ include 'config.php';
                 </thead>
                 <tbody>
                     <?php
-                    $sql = "SELECT * FROM absensi ORDER BY tanggal DESC";
+                    $sql = "SELECT a.*, s.nama_siswa, s.jenis_kelamin FROM absensi a JOIN students s ON a.student_id = s.id ORDER BY a.tanggal DESC";
                     $result = $conn->query($sql);
 
                     if ($result->num_rows > 0) {
+                        $no = 1;
                         while($row = $result->fetch_assoc()) {
                             $status_class = '';
                             switch($row["kehadiran"]) {
@@ -381,8 +408,10 @@ include 'config.php';
                                     break;
                             }
                             echo "<tr>";
-                            echo "<td>" . $row["id"] . "</td>";
+                            echo "<td>" . $no . "</td>";
+                            $no++;
                             echo "<td>" . $row["nama_siswa"] . "</td>";
+                            echo "<td>" . ($row["jenis_kelamin"] ? $row["jenis_kelamin"] : "-") . "</td>";
                             echo "<td>" . $row["hari"] . "</td>";
                             echo "<td>" . $row["tanggal"] . "</td>";
                             echo "<td><span class='" . $status_class . "'>" . $row["kehadiran"] . "</span></td>";
@@ -393,7 +422,7 @@ include 'config.php';
                             echo "</tr>";
                         }
                     } else {
-                        echo "<tr><td colspan='6' class='no-data'>Tidak ada data absensi.</td></tr>";
+                        echo "<tr><td colspan='7' class='no-data'>Tidak ada data absensi.</td></tr>";
                     }
                     ?>
                 </tbody>

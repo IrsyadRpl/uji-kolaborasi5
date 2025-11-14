@@ -129,16 +129,33 @@ include 'config.php';
             color: #7f8c8d;
             font-style: italic;
         }
-        .student-count {
-            background: linear-gradient(45deg, #27ae60, #2ecc71);
-            color: white;
+        .action-btn {
             padding: 8px 15px;
-            border-radius: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
             font-size: 12px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
-            display: inline-block;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+        .edit-btn {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+        .edit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+        }
+        .delete-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .delete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
         }
         @media (max-width: 768px) {
             .sidebar { width: 100%; height: auto; position: relative; }
@@ -151,11 +168,11 @@ include 'config.php';
 </head>
 <body>
     <div class="sidebar">
-        <h2>Absensi Kelas</h2>
-        <a href="dashboard.php">Dashboard</a>
-        <a href="siswa.php" class="active">Data Siswa</a>
-        <a href="absensi.php">Data Absensi</a>
-        <a href="logout.php">Logout</a>
+        <h2>🏫 Absensi Kelas</h2>
+        <a href="dashboard.php">📊 Dashboard</a>
+        <a href="siswa.php" class="active">👨‍🎓 Data Siswa</a>
+        <a href="absensi.php">📝 Data Absensi</a>
+        <a href="logout.php">🚪 Logout</a>
     </div>
     <div class="main">
         <div class="header">
@@ -167,12 +184,15 @@ include 'config.php';
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Foto Profil</th>
                         <th>Nama Siswa</th>
+                        <th>Jenis Kelamin</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php
-                    $sql = "SELECT DISTINCT nama_siswa FROM absensi ORDER BY nama_siswa";
+                    $sql = "SELECT * FROM students ORDER BY nama_siswa";
                     $result = $conn->query($sql);
 
                     if ($result->num_rows > 0) {
@@ -180,11 +200,23 @@ include 'config.php';
                         while($row = $result->fetch_assoc()) {
                             echo "<tr>";
                             echo "<td>" . $no++ . "</td>";
+                            echo "<td>";
+                            if ($row["foto_profil"]) {
+                                echo "<img src='uploads/" . $row["foto_profil"] . "' alt='Foto Profil' style='width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e1e8ed; box-shadow: 0 2px 8px rgba(0,0,0,0.1);'>";
+                            } else {
+                                echo "<div style='width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; font-weight: 600; border: 2px solid #e1e8ed; box-shadow: 0 2px 8px rgba(0,0,0,0.1);'>" . substr($row["nama_siswa"], 0, 1) . "</div>";
+                            }
+                            echo "</td>";
                             echo "<td>" . $row["nama_siswa"] . "</td>";
+                            echo "<td>" . ($row["jenis_kelamin"] ? $row["jenis_kelamin"] : "-") . "</td>";
+                            echo "<td>";
+                            echo "<a href='edit_siswa.php?id=" . $row["id"] . "' class='action-btn edit-btn'>Edit</a>";
+                            echo "<a href='hapus.php?type=siswa&id=" . $row["id"] . "' class='action-btn delete-btn' onclick='return confirm(\"Apakah Anda yakin ingin menghapus?\")'>Hapus</a>";
+                            echo "</td>";
                             echo "</tr>";
                         }
                     } else {
-                        echo "<tr><td colspan='2' class='no-data'>Tidak ada data siswa.</td></tr>";
+                        echo "<tr><td colspan='5' class='no-data'>Tidak ada data siswa.</td></tr>";
                     }
                     ?>
                 </tbody>

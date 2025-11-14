@@ -92,15 +92,34 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
             justify-content: space-between;
             align-items: center;
             margin-bottom: 30px;
-            background: white;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
             padding: 25px;
             border-radius: 15px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            color: white;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
         .header h1 {
-            color: #2c3e50;
+            color: white;
             font-size: 28px;
             font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1:before {
+            content: '📚';
+            font-size: 32px;
+        }
+        .welcome-text {
+            font-size: 16px;
+            opacity: 0.9;
+            margin: 5px 0 0 0;
         }
         .stats {
             display: grid;
@@ -115,14 +134,32 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
             text-align: center;
             box-shadow: 0 8px 25px rgba(0,0,0,0.1);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border-left: 5px solid #3498db;
+            position: relative;
+            overflow: hidden;
         }
         .stat:hover {
             transform: translateY(-5px);
             box-shadow: 0 12px 35px rgba(0,0,0,0.15);
         }
+        .stat-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .stat.total-absensi {
+            border-left: 5px solid #3498db;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.05));
+        }
+        .stat.total-siswa {
+            border-left: 5px solid #e74c3c;
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.05));
+        }
+        .stat.total-hadir {
+            border-left: 5px solid #27ae60;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(39, 174, 96, 0.05));
+        }
         .stat h2 {
-            color: #3498db;
+            color: #2c3e50;
             font-size: 36px;
             font-weight: 700;
             margin-bottom: 10px;
@@ -134,36 +171,82 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
             text-transform: uppercase;
             letter-spacing: 1px;
         }
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stat:nth-child(1) { animation-delay: 0.1s; }
+        .stat:nth-child(2) { animation-delay: 0.2s; }
+        .stat:nth-child(3) { animation-delay: 0.3s; }
+
+        /* Additional classroom theme elements */
+        .main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text fill="%23ffffff" font-size="20" y="50%">📚</text></svg>') repeat;
+            opacity: 0.02;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main {
+            position: relative;
+            z-index: 1;
+        }
+
         @media (max-width: 768px) {
             .sidebar { width: 100%; height: auto; position: relative; }
             .main { margin-left: 0; width: 100%; }
             .header { flex-direction: column; text-align: center; }
             .stats { grid-template-columns: 1fr; }
+            .stat-icon { font-size: 36px; }
         }
     </style>
 </head>
 <body>
     <div class="sidebar">
-        <h2>Absensi Kelas</h2>
-        <a href="dashboard.php" class="active">Dashboard</a>
-        <a href="siswa.php">Data Siswa</a>
-        <a href="absensi.php">Data Absensi</a>
-        <a href="logout.php">Logout</a>
+        <h2>🏫 Absensi Kelas</h2>
+        <a href="dashboard.php" class="active">📊 Dashboard</a>
+        <a href="siswa.php">👨‍🎓 Data Siswa</a>
+        <a href="absensi.php">📝 Data Absensi</a>
+        <a href="logout.php">🚪 Logout</a>
     </div>
     <div class="main">
         <div class="header">
-            <h1>Dashboard</h1>
+            <div class="header-content">
+                <h1>Dashboard</h1>
+                <div class="welcome-text">Selamat datang di Sistem Absensi Kelas! 🎓</div>
+            </div>
         </div>
         <div class="stats">
-            <div class="stat">
+            <div class="stat total-absensi">
+                <span class="stat-icon">📋</span>
                 <h2><?php echo $total_absensi; ?></h2>
-                <p>Total Absensi</p>
+                <p>Jumlah Siswa</p>
             </div>
-            <div class="stat">
+            <div class="stat total-siswa">
+                <span class="stat-icon">👥</span>
                 <h2><?php echo $total_siswa; ?></h2>
-                <p>Total Siswa</p>
+                <p>Total Tidak Hadir</p>
             </div>
-            <div class="stat">
+            <div class="stat total-hadir">
+                <span class="stat-icon">✅</span>
                 <h2><?php echo $total_hadir; ?></h2>
                 <p>Total Hadir</p>
             </div>

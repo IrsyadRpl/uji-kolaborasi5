@@ -76,6 +76,14 @@ if (isset($_POST['login'])) {
             font-size: 28px;
             font-weight: 700;
             position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .login-container h2:before {
+            content: '🏫';
+            font-size: 32px;
         }
         .login-container h2:after {
             content: '';

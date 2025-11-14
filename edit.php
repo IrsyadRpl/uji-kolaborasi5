@@ -7,20 +7,38 @@ if (!isset($_SESSION['username'])) {
 include 'config.php';
 
 $id = $_GET['id'];
-$sql = "SELECT * FROM absensi WHERE id = $id";
+$sql = "SELECT a.*, s.nama_siswa, s.jenis_kelamin FROM absensi a JOIN students s ON a.student_id = s.id WHERE a.id = $id";
 $result = $conn->query($sql);
 $row = $result->fetch_assoc();
 
 if (isset($_POST['update'])) {
     $nama_siswa = $_POST['nama_siswa'];
+    $jenis_kelamin = $_POST['jenis_kelamin'];
     $hari = $_POST['hari'];
     $tanggal = $_POST['tanggal'];
     $kehadiran = $_POST['kehadiran'];
 
-    $sql = "UPDATE absensi SET nama_siswa='$nama_siswa', hari='$hari', tanggal='$tanggal', kehadiran='$kehadiran' WHERE id=$id";
+    // Check if student exists, if not, add them
+    $sql_check = "SELECT id FROM students WHERE nama_siswa = '$nama_siswa'";
+    $result_check = $conn->query($sql_check);
+
+    if ($result_check->num_rows > 0) {
+        $student_id = $result_check->fetch_assoc()['id'];
+    } else {
+        // Add new student
+        $sql_insert_student = "INSERT INTO students (nama_siswa, jenis_kelamin) VALUES ('$nama_siswa', '$jenis_kelamin')";
+        if ($conn->query($sql_insert_student) === TRUE) {
+            $student_id = $conn->insert_id;
+        } else {
+            echo "Error adding student: " . $conn->error;
+            exit();
+        }
+    }
+
+    $sql = "UPDATE absensi SET student_id='$student_id', hari='$hari', tanggal='$tanggal', kehadiran='$kehadiran' WHERE id=$id";
 
     if ($conn->query($sql) === TRUE) {
-        header("Location: index.php");
+        header("Location: absensi.php");
         exit();
     } else {
         echo "Error: " . $sql . "<br>" . $conn->error;
@@ -198,11 +216,11 @@ if (isset($_POST['update'])) {
 </head>
 <body>
     <div class="sidebar">
-        <h2>Absensi Kelas</h2>
-        <a href="dashboard.php">Dashboard</a>
-        <a href="siswa.php">Data Siswa</a>
-        <a href="absensi.php" class="active">Data Absensi</a>
-        <a href="logout.php">Logout</a>
+        <h2>🏫 Absensi Kelas</h2>
+        <a href="dashboard.php">📊 Dashboard</a>
+        <a href="siswa.php">👨‍🎓 Data Siswa</a>
+        <a href="absensi.php" class="active">📝 Data Absensi</a>
+        <a href="logout.php">🚪 Logout</a>
     </div>
     <div class="main">
         <div class="header">
@@ -214,6 +232,13 @@ if (isset($_POST['update'])) {
                 <div class="form-group">
                     <label for="nama_siswa">Nama Siswa:</label>
                     <input type="text" id="nama_siswa" name="nama_siswa" value="<?php echo $row['nama_siswa']; ?>" required>
+                </div>
+                <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin:</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin" required>
+                        <option value="Laki-laki" <?php if($row['jenis_kelamin']=='Laki-laki') echo 'selected'; ?>>Laki-laki</option>
+                        <option value="Perempuan" <?php if($row['jenis_kelamin']=='Perempuan') echo 'selected'; ?>>Perempuan</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="hari">Hari:</label>
