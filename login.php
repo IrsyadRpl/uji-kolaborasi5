@@ -13,7 +13,7 @@ if (isset($_POST['login'])) {
         $row = $result->fetch_assoc();
         if (password_verify($password, $row['password'])) {
             $_SESSION['username'] = $username;
-            header("Location: index.php");
+            echo "<script>window.location.href='dashboard.php';</script>";
             exit();
         } else {
             $error = "Password salah.";

@@ -11,10 +11,6 @@ $sql_total_absensi = "SELECT COUNT(*) as total FROM absensi";
 $result_total = $conn->query($sql_total_absensi);
 $total_absensi = $result_total->fetch_assoc()['total'];
 
-$sql_total_siswa = "SELECT COUNT(DISTINCT nama_siswa) as total FROM absensi";
-$result_siswa = $conn->query($sql_total_siswa);
-$total_siswa = $result_siswa->fetch_assoc()['total'];
-
 $sql_hadir = "SELECT COUNT(*) as total FROM absensi WHERE kehadiran = 'Hadir'";
 $result_hadir = $conn->query($sql_hadir);
 $total_hadir = $result_hadir->fetch_assoc()['total'];
@@ -150,10 +146,6 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
             border-left: 5px solid #3498db;
             background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.05));
         }
-        .stat.total-siswa {
-            border-left: 5px solid #e74c3c;
-            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.05));
-        }
         .stat.total-hadir {
             border-left: 5px solid #27ae60;
             background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(39, 174, 96, 0.05));
@@ -189,7 +181,6 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
 
         .stat:nth-child(1) { animation-delay: 0.1s; }
         .stat:nth-child(2) { animation-delay: 0.2s; }
-        .stat:nth-child(3) { animation-delay: 0.3s; }
 
         /* Additional classroom theme elements */
         .main::before {
@@ -238,12 +229,7 @@ $total_hadir = $result_hadir->fetch_assoc()['total'];
             <div class="stat total-absensi">
                 <span class="stat-icon">📋</span>
                 <h2><?php echo $total_absensi; ?></h2>
-                <p>Jumlah Siswa</p>
-            </div>
-            <div class="stat total-siswa">
-                <span class="stat-icon">👥</span>
-                <h2><?php echo $total_siswa; ?></h2>
-                <p>Total Tidak Hadir</p>
+                <p>Total Absensi</p>
             </div>
             <div class="stat total-hadir">
                 <span class="stat-icon">✅</span>
